@@ -1,0 +1,1815 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Modul Pembelajaran — PWA (Progressive Web App)</title>
+<style>
+/* ============ RESET & TOKENS ============ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  /* Palet BIRU (pengganti maroon) */
+  --maroon-950:#172554;--maroon-900:#1E3A8A;--maroon-800:#1E40AF;--maroon-700:#2563EB;
+  --maroon-600:#3B82F6;--maroon-100:#DBEAFE;--maroon-50:#EFF6FF;
+  /* Aksen SKY BLUE (pengganti gold) */
+  --gold-500:#0EA5E9;--gold-400:#38BDF8;--gold-300:#7DD3FC;--gold-100:#E0F2FE;
+  --cream:#F0F9FF;
+  --s-900:#0f172a;--s-800:#1e293b;--s-700:#334155;--s-600:#475569;--s-500:#64748b;
+  --s-400:#94a3b8;--s-300:#cbd5e1;--s-200:#e2e8f0;--s-100:#f1f5f9;--s-50:#f8fafc;
+  --em-700:#047857;--em-500:#10b981;--em-50:#ecfdf5;
+  --amber-500:#f59e0b;--red-600:#dc2626;--sky-700:#0369a1;--sky-50:#f0f9ff;
+  --bg:#F0F9FF;--card:#ffffff;--border:#e2e8f0;--text:#1e293b;--text-muted:#64748b;
+  --radius:14px;--radius-sm:10px;
+  --shadow-sm:0 1px 3px rgba(15,23,42,.06);
+  --shadow-md:0 4px 12px rgba(30,64,175,.10);
+  --shadow-lg:0 10px 30px rgba(30,64,175,.18);
+}
+[data-theme="dark"]{
+  --bg:#0a1628;--card:#132038;--border:#1e3a5f;--text:#f1f5f9;--text-muted:#94a3b8;
+  --s-50:#0a1628;--s-100:#132038;--s-200:#1e3a5f;--s-300:#2d4a6f;--s-700:#cbd5e1;
+  --s-800:#e2e8f0;--s-900:#f1f5f9;
+}
+body{
+  font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  background:var(--bg);color:var(--text);line-height:1.65;
+  -webkit-tap-highlight-color:transparent;transition:background .3s,color .3s;
+}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+code,pre{font-family:'SF Mono',Menlo,Monaco,Consolas,monospace}
+
+/* ============ LAYOUT ============ */
+.app{display:grid;grid-template-columns:290px 1fr;min-height:100vh}
+
+/* ============ SIDEBAR ============ */
+.sidebar{
+  background:var(--card);border-right:1px solid var(--border);
+  height:100vh;position:sticky;top:0;overflow-y:auto;
+  display:flex;flex-direction:column;z-index:20;transition:left .3s;
+}
+.sidebar-head{display:flex;align-items:center;gap:12px;padding:20px 20px 16px;border-bottom:1px solid var(--border)}
+.logo{
+  width:44px;height:44px;flex:0 0 44px;border-radius:12px;
+  background:#ffffff;border:1px solid var(--border);
+  display:grid;place-items:center;overflow:hidden;padding:6px;
+  box-shadow:0 2px 6px rgba(30,64,175,.10);
+}
+.logo img{width:100%;height:100%;object-fit:contain;display:block}
+.logo-title{font-size:15px;font-weight:800;line-height:1.2;color:var(--text)}
+.logo-sub{font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-muted)}
+
+.progress-widget{padding:16px 20px;border-bottom:1px solid var(--border)}
+.progress-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.progress-label{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted)}
+.progress-percent{font-size:14px;font-weight:800;color:var(--maroon-700)}
+[data-theme="dark"] .progress-percent{color:var(--gold-400)}
+.progress-bar{height:8px;background:var(--s-100);border-radius:999px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--maroon-700),var(--gold-500));border-radius:999px;transition:width .4s ease;width:0%}
+.progress-text{font-size:11px;color:var(--text-muted);margin-top:6px}
+
+.toc{flex:1;padding:12px 12px 20px;overflow-y:auto}
+.toc-module{margin-bottom:4px}
+.toc-module-btn{
+  display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;
+  border-radius:var(--radius-sm);text-align:left;font-size:13px;font-weight:700;
+  color:var(--text);transition:background .15s;
+}
+.toc-module-btn:hover{background:var(--s-100)}
+.toc-module-btn.active{background:var(--maroon-800);color:#fff}
+.toc-module-btn.active .toc-icon{background:rgba(255,255,255,.15)}
+.toc-icon{
+  width:28px;height:28px;flex:0 0 28px;border-radius:8px;
+  background:var(--s-100);display:grid;place-items:center;font-size:14px;
+}
+.toc-sections{list-style:none;padding:2px 0 8px 20px;margin-left:14px;border-left:2px solid var(--s-200)}
+.toc-module:not(.open) .toc-sections{display:none}
+.toc-section{
+  display:flex;align-items:center;gap:8px;padding:6px 10px;font-size:12px;
+  color:var(--text-muted);border-radius:8px;cursor:pointer;transition:all .15s;line-height:1.35;
+}
+.toc-section:hover{color:var(--text);background:var(--s-100)}
+.toc-section.active{color:var(--maroon-700);font-weight:700;background:var(--maroon-50)}
+[data-theme="dark"] .toc-section.active{color:var(--gold-400);background:rgba(56,189,248,.12)}
+.toc-section .check{
+  width:14px;height:14px;flex:0 0 14px;border-radius:50%;
+  border:1.5px solid var(--s-300);display:grid;place-items:center;font-size:9px;
+  transition:all .2s;background:var(--card);
+}
+.toc-section.done .check{background:var(--em-500);border-color:var(--em-500);color:#fff}
+.toc-section.done{color:var(--s-400)}
+
+.sidebar-foot{padding:12px 20px 20px;border-top:1px solid var(--border)}
+.reset-btn{
+  width:100%;padding:10px;border-radius:var(--radius-sm);font-size:12px;
+  font-weight:700;color:var(--red-600);background:var(--s-100);transition:all .15s;
+}
+.reset-btn:hover{background:#fee2e2}
+
+/* ============ MAIN ============ */
+.main{display:flex;flex-direction:column;min-width:0;position:relative}
+.topbar{
+  position:sticky;top:0;z-index:10;background:rgba(240,249,255,.9);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:12px;padding:12px 24px;
+}
+[data-theme="dark"] .topbar{background:rgba(10,22,40,.9)}
+.menu-toggle{display:none;font-size:20px;width:36px;height:36px;border-radius:8px}
+.topbar-title{flex:1;font-size:14px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.theme-toggle{
+  width:36px;height:36px;border-radius:10px;background:var(--s-100);
+  font-size:16px;display:grid;place-items:center;transition:transform .15s;
+}
+.theme-toggle:hover{transform:scale(1.05)}
+
+.content{flex:1;padding:28px 32px 40px;max-width:900px;width:100%;margin:0 auto}
+.module-header{margin-bottom:28px}
+.module-eyebrow{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--maroon-700)}
+[data-theme="dark"] .module-eyebrow{color:var(--gold-400)}
+.module-title{font-size:28px;font-weight:800;color:var(--text);margin-top:4px;letter-spacing:-.02em}
+.module-desc{font-size:14px;color:var(--text-muted);margin-top:6px}
+
+.section-card{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  padding:24px;margin-bottom:18px;box-shadow:var(--shadow-sm);
+  animation:fadeUp .35s cubic-bezier(.2,.8,.2,1) both;
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.section-head{display:flex;align-items:flex-start;gap:12px;margin-bottom:16px}
+.section-num{
+  width:32px;height:32px;flex:0 0 32px;border-radius:10px;
+  background:linear-gradient(135deg,var(--maroon-700),var(--maroon-900));
+  color:var(--gold-400);display:grid;place-items:center;font-weight:800;font-size:13px;
+  box-shadow:0 2px 6px rgba(30,64,175,.25);
+}
+.section-title{font-size:18px;font-weight:800;color:var(--text);line-height:1.3}
+.section-body p{margin-bottom:12px;font-size:14px;color:var(--s-700)}
+[data-theme="dark"] .section-body p{color:var(--s-300)}
+.section-body p:last-child{margin-bottom:0}
+.section-body strong{color:var(--text);font-weight:700}
+.section-body ul,.section-body ol{margin:12px 0 12px 22px;font-size:14px;color:var(--s-700)}
+[data-theme="dark"] .section-body ul,[data-theme="dark"] .section-body ol{color:var(--s-300)}
+.section-body li{margin-bottom:6px}
+.section-body h4{font-size:15px;font-weight:800;color:var(--text);margin:18px 0 8px}
+.section-body a{color:var(--maroon-700);font-weight:600;text-decoration:none;border-bottom:1px solid var(--gold-400)}
+
+/* Tables */
+.table{width:100%;border-collapse:collapse;margin:14px 0;font-size:13px;border-radius:var(--radius-sm);overflow:hidden;box-shadow:var(--shadow-sm)}
+.table th{background:var(--s-100);padding:10px 12px;text-align:left;font-weight:800;font-size:12px;color:var(--text)}
+.table td{padding:10px 12px;border-top:1px solid var(--border);color:var(--s-700)}
+[data-theme="dark"] .table td{color:var(--s-300)}
+.table tr:hover td{background:var(--s-50)}
+
+/* Callouts */
+.callout{
+  padding:14px 16px;border-radius:var(--radius-sm);margin:14px 0;
+  font-size:13px;line-height:1.6;border-left:4px solid;
+}
+.callout strong{display:block;margin-bottom:4px;font-weight:800}
+.callout-info{background:var(--sky-50);border-color:var(--sky-700);color:var(--sky-700)}
+.callout-warn{background:#fef3c7;border-color:var(--amber-500);color:#92400e}
+.callout-tip{background:var(--em-50);border-color:var(--em-500);color:var(--em-700)}
+.callout-danger{background:#fee2e2;border-color:var(--red-600);color:#991b1b}
+[data-theme="dark"] .callout-info{background:rgba(3,105,161,.15);color:#7dd3fc}
+[data-theme="dark"] .callout-warn{background:rgba(245,158,11,.15);color:#fcd34d}
+[data-theme="dark"] .callout-tip{background:rgba(16,185,129,.15);color:#6ee7b7}
+[data-theme="dark"] .callout-danger{background:rgba(220,38,38,.15);color:#fca5a5}
+
+/* Code blocks */
+.code-wrap{
+  background:#0f172a;border-radius:var(--radius-sm);overflow:hidden;
+  margin:14px 0;box-shadow:var(--shadow-md);
+}
+.code-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 14px;background:rgba(255,255,255,.04);border-bottom:1px solid rgba(255,255,255,.08);
+}
+.code-lang{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#94a3b8}
+.code-copy{
+  padding:4px 10px;font-size:11px;font-weight:700;border-radius:6px;
+  background:rgba(255,255,255,.08);color:#e2e8f0;transition:all .15s;
+}
+.code-copy:hover{background:rgba(56,189,248,.25);color:var(--gold-300)}
+.code-copy.copied{background:var(--em-500);color:#fff}
+.code-wrap pre{
+  padding:16px;overflow-x:auto;font-size:12.5px;line-height:1.65;
+  color:#e2e8f0;white-space:pre;tab-size:2;
+}
+.code-wrap pre code{color:#e2e8f0}
+.hl-comment{color:#64748b;font-style:italic}
+.hl-string{color:#fcd34d}
+.hl-keyword{color:#f472b6;font-weight:600}
+.hl-number{color:#67e8f9}
+.hl-fn{color:#a78bfa}
+.hl-tag{color:#f472b6}
+.hl-attr{color:#93c5fd}
+.hl-punct{color:#94a3b8}
+
+/* Checklist */
+.checklist{margin:14px 0;padding:0;list-style:none}
+.checklist li{
+  display:flex;align-items:flex-start;gap:10px;padding:10px 12px;
+  background:var(--s-50);border-radius:var(--radius-sm);margin-bottom:6px;
+  font-size:13.5px;color:var(--s-700);cursor:pointer;transition:all .15s;
+  border:1px solid transparent;
+}
+[data-theme="dark"] .checklist li{color:var(--s-300)}
+.checklist li:hover{background:var(--s-100)}
+.checklist li.done{background:var(--em-50);border-color:var(--em-500);color:var(--em-700)}
+[data-theme="dark"] .checklist li.done{background:rgba(16,185,129,.12);color:#6ee7b7}
+.checklist li .cbox{
+  width:18px;height:18px;flex:0 0 18px;border-radius:5px;
+  border:2px solid var(--s-300);display:grid;place-items:center;font-size:11px;
+  color:#fff;background:var(--card);transition:all .15s;
+}
+.checklist li.done .cbox{background:var(--em-500);border-color:var(--em-500)}
+
+/* Quiz */
+.quiz-question{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  padding:18px;margin-bottom:14px;
+}
+.quiz-q-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.quiz-q-num{
+  width:26px;height:26px;border-radius:8px;background:var(--maroon-800);
+  color:var(--gold-400);display:grid;place-items:center;font-weight:800;font-size:12px;
+}
+.quiz-q-text{font-size:14.5px;font-weight:700;color:var(--text)}
+.quiz-options{display:flex;flex-direction:column;gap:8px}
+.quiz-option{
+  display:flex;align-items:center;gap:10px;padding:10px 14px;
+  border:2px solid var(--s-200);border-radius:var(--radius-sm);
+  background:var(--card);cursor:pointer;font-size:13.5px;color:var(--s-700);
+  transition:all .15s;
+}
+[data-theme="dark"] .quiz-option{color:var(--s-300)}
+.quiz-option:hover{border-color:var(--maroon-700);background:var(--maroon-50)}
+[data-theme="dark"] .quiz-option:hover{background:rgba(37,99,235,.18)}
+.quiz-option.selected{border-color:var(--maroon-700);background:var(--maroon-50);font-weight:600}
+[data-theme="dark"] .quiz-option.selected{background:rgba(37,99,235,.18)}
+.quiz-option.correct{border-color:var(--em-500);background:var(--em-50);color:var(--em-700)}
+[data-theme="dark"] .quiz-option.correct{background:rgba(16,185,129,.15);color:#6ee7b7}
+.quiz-option.wrong{border-color:var(--red-600);background:#fee2e2;color:#991b1b}
+[data-theme="dark"] .quiz-option.wrong{background:rgba(220,38,38,.15);color:#fca5a5}
+.quiz-option .opt-letter{
+  width:22px;height:22px;flex:0 0 22px;border-radius:6px;
+  background:var(--s-100);display:grid;place-items:center;font-weight:800;font-size:11px;
+}
+.quiz-option.selected .opt-letter{background:var(--maroon-700);color:#fff}
+.quiz-option.correct .opt-letter{background:var(--em-500);color:#fff}
+.quiz-option.wrong .opt-letter{background:var(--red-600);color:#fff}
+
+.quiz-feedback{
+  margin-top:10px;padding:10px 14px;border-radius:var(--radius-sm);
+  font-size:13px;font-weight:600;display:none;
+}
+.quiz-feedback.show{display:block}
+.quiz-feedback.correct{background:var(--em-50);color:var(--em-700)}
+.quiz-feedback.wrong{background:#fee2e2;color:#991b1b}
+[data-theme="dark"] .quiz-feedback.correct{background:rgba(16,185,129,.15);color:#6ee7b7}
+[data-theme="dark"] .quiz-feedback.wrong{background:rgba(220,38,38,.15);color:#fca5a5}
+
+.quiz-result{
+  text-align:center;padding:28px 20px;border-radius:var(--radius);
+  background:linear-gradient(135deg,var(--maroon-800),var(--maroon-950));
+  color:#fff;margin-top:20px;box-shadow:var(--shadow-lg);
+}
+.quiz-result .score{font-size:44px;font-weight:800;color:var(--gold-400);line-height:1}
+.quiz-result .score-max{font-size:20px;opacity:.6}
+.quiz-result .msg{font-size:14px;margin-top:8px;opacity:.9}
+
+/* Bottom nav */
+.bottom-nav{
+  position:sticky;bottom:0;background:rgba(240,249,255,.92);
+  backdrop-filter:blur(10px);border-top:1px solid var(--border);
+  padding:12px 24px;display:flex;justify-content:space-between;gap:12px;
+  z-index:9;
+}
+[data-theme="dark"] .bottom-nav{background:rgba(10,22,40,.92)}
+.nav-btn{
+  padding:10px 20px;border-radius:var(--radius-sm);font-size:13px;
+  font-weight:700;color:var(--text);background:var(--s-100);transition:all .15s;
+}
+.nav-btn:hover:not(:disabled){background:var(--s-200)}
+.nav-btn:disabled{opacity:.4;cursor:not-allowed}
+.nav-btn.primary{background:var(--maroon-800);color:#fff}
+.nav-btn.primary:hover:not(:disabled){background:var(--maroon-700)}
+
+/* Drawer overlay (mobile) */
+.drawer-overlay{
+  display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:15;
+}
+.drawer-overlay.open{display:block}
+
+/* ============ RESPONSIVE ============ */
+@media (max-width:900px){
+  .app{grid-template-columns:1fr}
+  .sidebar{
+    position:fixed;left:-290px;top:0;bottom:0;width:290px;
+    box-shadow:var(--shadow-lg);
+  }
+  .sidebar.open{left:0}
+  .menu-toggle{display:grid;place-items:center}
+  .content{padding:20px 16px 32px}
+  .module-title{font-size:22px}
+  .section-card{padding:18px}
+  .bottom-nav{padding:10px 16px}
+}
+
+/* ============ SCROLLBAR ============ */
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:var(--s-300);border-radius:8px}
+::-webkit-scrollbar-thumb:hover{background:var(--s-400)}
+::-webkit-scrollbar-track{background:transparent}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-head">
+      <div class="logo">
+        <img src="https://smartmultitechsolution.github.io/tools/assets/Logo-AI-Hitam.png" alt="PWA Logo">
+      </div>
+      <div>
+        <div class="logo-title">PWA</div>
+        <div class="logo-sub">Modul Pembelajaran</div>
+      </div>
+    </div>
+    <div class="progress-widget">
+      <div class="progress-row">
+        <span class="progress-label">Progress Belajar</span>
+        <span class="progress-percent" id="progressPercent">0%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="progress-text" id="progressText">0 dari 30 bagian selesai</div>
+    </div>
+    <nav class="toc" id="toc"></nav>
+    <div class="sidebar-foot">
+      <button class="reset-btn" onclick="resetProgress()">🔄 Reset Progress</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <button class="menu-toggle" onclick="toggleDrawer()">☰</button>
+      <div class="topbar-title" id="topbarTitle">BAB 1 — Persiapan</div>
+      <button class="theme-toggle" onclick="toggleTheme()" id="themeToggle">🌙</button>
+    </header>
+    <div class="content" id="content"></div>
+    <div class="bottom-nav">
+      <button class="nav-btn" id="prevBtn" onclick="prevSection()">← Sebelumnya</button>
+      <button class="nav-btn primary" id="nextBtn" onclick="nextSection()">Selanjutnya →</button>
+    </div>
+  </main>
+</div>
+
+<div class="drawer-overlay" id="drawerOverlay" onclick="toggleDrawer()"></div>
+
+<script>
+/* ==========================================================
+   DATA MODUL PEMBELAJARAN
+   ========================================================== */
+
+const J = (...lines) => lines.join('\n');
+
+const MODULES = [
+/* ==================== BAB 1 ==================== */
+{
+  id: 'bab1',
+  title: 'BAB 1 — Persiapan',
+  icon: '📦',
+  desc: 'Alat, bahan, dan struktur folder sebelum mulai coding',
+  sections: [
+    {
+      id: 'b1-1',
+      title: 'Alat & Bahan',
+      body: `
+        <p>Sebelum mulai coding, siapkan semua alat berikut:</p>
+        <table class="table">
+          <thead><tr><th>Alat</th><th>Keterangan</th><th>Biaya</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Laptop/PC</strong></td><td>Windows/Mac/Linux</td><td>—</td></tr>
+            <tr><td><strong>Notepad</strong></td><td>Bawaan Windows (Start → ketik "Notepad")</td><td>Gratis</td></tr>
+            <tr><td><strong>Chrome / Edge</strong></td><td>Browser modern untuk testing</td><td>Gratis</td></tr>
+            <tr><td><strong>Akun GitHub</strong></td><td>Untuk publish aplikasi</td><td>Gratis</td></tr>
+            <tr><td><strong>Canva</strong> (opsional)</td><td>Membuat logo/icon</td><td>Gratis</td></tr>
+            <tr><td><strong>Internet</strong></td><td>Untuk publish & Voice command</td><td>—</td></tr>
+          </tbody>
+        </table>
+        <div class="callout callout-info">
+          <strong>💡 Kenapa Notepad?</strong>
+          <p>Notepad tersedia di semua Windows, ringan, dan melatih kebiasaan menulis kode secara manual (bukan copy-paste) sehingga pemahaman lebih dalam.</p>
+        </div>
+      `
+    },
+    {
+      id: 'b1-2',
+      title: 'Membuat Gambar Assets',
+      body: `
+        <p>Aplikasi ini butuh <strong>2 gambar PNG</strong> di dalam folder <code>icons/</code>:</p>
+        <table class="table">
+          <thead><tr><th>File</th><th>Ukuran</th><th>Fungsi</th></tr></thead>
+          <tbody>
+            <tr><td><code>icon-192.png</code></td><td>192 × 192 px</td><td>Ditampilkan di header aplikasi</td></tr>
+            <tr><td><code>icon-512.png</code></td><td>512 × 512 px</td><td>Disiapkan untuk PWA</td></tr>
+          </tbody>
+        </table>
+        <h4>Cara A — Membuat dengan Canva (Paling Mudah)</h4>
+        <ol>
+          <li>Buka <a href="https://canva.com" target="_blank">https://canva.com</a> → daftar gratis</li>
+          <li>Klik <strong>Create design</strong> → <strong>Custom size</strong> → isi <code>512 × 512 px</code></li>
+          <li>Buat desain: background biru <code>#1E3A8A</code>, teks <strong>"PWA"</strong> warna putih, ukuran 180pt</li>
+          <li>Klik <strong>Share</strong> → <strong>Download</strong> → <strong>PNG</strong> → <strong>512 × 512</strong></li>
+          <li>Simpan sebagai <code>icon-512.png</code></li>
+          <li>Ulangi dengan ukuran <code>192 × 192</code> → simpan <code>icon-192.png</code></li>
+        </ol>
+        <div class="callout callout-warn">
+          <strong>⚠️ Tips Penting</strong>
+          <ul>
+            <li>Nama file <strong>HARUS sama persis</strong>: huruf kecil semua</li>
+            <li>Format <strong>wajib PNG</strong>, bukan JPG</li>
+            <li>Path di kode: <code>&lt;img src="./icons/icon-192.png"&gt;</code></li>
+          </ul>
+        </div>
+      `,
+      checklist: [
+        'Buat desain logo di Canva / Paint / aplikasi lain',
+        'Download sebagai PNG ukuran 512×512 → simpan sebagai icon-512.png',
+        'Buat versi 192×192 → simpan sebagai icon-192.png',
+        'Verifikasi: dua file ada di folder icons/'
+      ]
+    },
+    {
+      id: 'b1-3',
+      title: 'Struktur Folder',
+      body: `
+        <p>Buat struktur folder seperti ini di Desktop Anda:</p>
+        <div class="code-wrap">
+          <div class="code-head">
+            <span class="code-lang">struktur</span>
+            <button class="code-copy" onclick="copyCode(this)">Copy</button>
+          </div>
+          <pre><code>Desktop/
+└── siang-malam-pos/
+    ├── index.html          ← akan dibuat di Bab 2
+    └── icons/
+        ├── icon-192.png
+        └── icon-512.png</code></pre>
+        </div>
+        <h4>Langkah Membuat:</h4>
+        <ol>
+          <li>Buka <strong>File Explorer</strong></li>
+          <li><strong>Klik kanan</strong> di Desktop → <strong>New → Folder</strong> → ketik <code>siang-malam-pos</code></li>
+          <li>Double-click folder tersebut</li>
+          <li>Di dalamnya, buat folder baru: <strong>klik kanan</strong> → <strong>New → Folder</strong> → ketik <code>icons</code></li>
+          <li>Masukkan 2 file gambar ke dalam folder <code>icons</code></li>
+        </ol>
+      `,
+      checklist: [
+        'Folder siang-malam-pos sudah dibuat',
+        'Folder icons/ ada di dalamnya',
+        'icon-192.png dan icon-512.png sudah diletakkan di icons/'
+      ]
+    }
+  ]
+},
+
+/* ==================== BAB 2 ==================== */
+{
+  id: 'bab2',
+  title: 'BAB 2 — Penjelasan Coding',
+  icon: '💻',
+  desc: 'Memahami struktur kode dengan Notepad',
+  sections: [
+    {
+      id: 'b2-1',
+      title: 'Menyiapkan Notepad',
+      body: `
+        <p>Semua kode ditulis di <strong>Notepad bawaan Windows</strong>.</p>
+        <h4>Langkah Membuka Notepad:</h4>
+        <ol>
+          <li>Tekan tombol <strong>Windows</strong> di keyboard</li>
+          <li>Ketik <strong>"notepad"</strong></li>
+          <li>Klik <strong>Notepad</strong> (bukan Notepad++)</li>
+        </ol>
+        <div class="callout callout-danger">
+          <strong>⚠️ Hal Kritis Sebelum Menulis Kode</strong>
+          <p>Notepad menyimpan file sebagai <code>.txt</code> secara default. Kita harus mengubahnya:</p>
+        </div>
+        <ol>
+          <li>Menu <strong>File → Save As...</strong> (Ctrl+Shift+S)</li>
+          <li>Isi <strong>File name</strong>: <code>index.html</code> ← <strong>TANPA .txt</strong></li>
+          <li>Pada <strong>Save as type</strong>, pilih <strong>All Files (*.*)</strong> ← <strong>WAJIB!</strong></li>
+          <li>Pada <strong>Encoding</strong>, pilih <strong>UTF-8</strong> ← agar emoji & huruf Indonesia tampil benar</li>
+          <li>Klik <strong>Save</strong></li>
+        </ol>
+        <div class="callout callout-tip">
+          <strong>💡 Kenapa harus "All Files"?</strong>
+          <p>Kalau dibiarkan default <code>Text Documents (*.txt)</code>, Notepad akan menyimpan sebagai <code>index.html.txt</code> — browser tidak mengenalinya sebagai HTML.</p>
+        </div>
+        <p><strong>Path simpan:</strong> <code>Desktop/siang-malam-pos/index.html</code></p>
+      `,
+      checklist: [
+        'Notepad sudah dibuka',
+        'File disimpan sebagai index.html (bukan .txt)',
+        'Save as type = All Files, Encoding = UTF-8',
+        'File ada di Desktop/siang-malam-pos/'
+      ]
+    },
+    {
+      id: 'b2-2',
+      title: 'Anatomi File index.html',
+      body: `
+        <p>File <code>index.html</code> memiliki 3 bagian besar:</p>
+        <div class="code-wrap">
+          <div class="code-head">
+            <span class="code-lang">struktur</span>
+            <button class="code-copy" onclick="copyCode(this)">Copy</button>
+          </div>
+          <pre><code>┌─────────────────────────────────┐
+│  &lt;!DOCTYPE html&gt;                │  ← deklarasi HTML5
+│  &lt;html lang="id"&gt;               │  ← pembuka dokumen
+│  &lt;head&gt;                         │
+│    &lt;meta ...&gt;                   │  ← metadata
+│    &lt;title&gt;...&lt;/title&gt;           │  ← judul tab
+│    &lt;style&gt;                      │
+│      /* SEMUA CSS DI SINI */    │  ← CSS
+│    &lt;/style&gt;                     │
+│  &lt;/head&gt;                        │
+│  &lt;body&gt;                         │
+│    &lt;!-- STRUKTUR HTML --&gt;       │  ← HTML
+│    &lt;script&gt;                     │
+│      /* SEMUA JAVASCRIPT */     │  ← JavaScript
+│    &lt;/script&gt;                    │
+│  &lt;/body&gt;                        │
+│  &lt;/html&gt;                        │  ← penutup
+└─────────────────────────────────┘</code></pre>
+        </div>
+        <div class="callout callout-info">
+          <strong>📌 Konsep Single-File</strong>
+          <p>Semua CSS dan JS digabung ke dalam satu file agar mudah dibagikan. Tidak perlu file <code>.css</code> atau <code>.js</code> terpisah.</p>
+        </div>
+      `
+    },
+    {
+      id: 'b2-3',
+      title: 'Bagian &lt;head&gt; &amp; Meta',
+      body: `
+        <p>Bagian <code>&lt;head&gt;</code> berisi metadata yang tidak tampil di halaman:</p>`,
+      code: J(
+        '<head>',
+        '  <meta charset="UTF-8">',
+        '  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">',
+        '  <meta name="theme-color" content="#1E3A8A">',
+        '  <title>Siang Malam POS</title>',
+        '  <style>...</style>',
+        '</head>'
+      ),
+      codeLang: 'html',
+      afterCode: `
+        <table class="table">
+          <thead><tr><th>Tag</th><th>Fungsi</th></tr></thead>
+          <tbody>
+            <tr><td><code>&lt;meta charset="UTF-8"&gt;</code></td><td>Agar emoji 🍖, huruf Indonesia, dan simbol tampil benar</td></tr>
+            <tr><td><code>&lt;meta name="viewport"&gt;</code></td><td>Agar aplikasi responsif di HP</td></tr>
+            <tr><td><code>&lt;meta name="theme-color"&gt;</code></td><td>Warna status bar di Chrome Android → biru</td></tr>
+            <tr><td><code>&lt;title&gt;</code></td><td>Judul tab browser</td></tr>
+            <tr><td><code>viewport-fit=cover</code></td><td>Agar UI penuh sampai "notch" iPhone/Android</td></tr>
+          </tbody>
+        </table>
+      `
+    },
+    {
+      id: 'b2-4',
+      title: 'CSS — Design Tokens',
+      body: `
+        <p>Di awal <code>&lt;style&gt;</code> ada blok <code>:root</code> — ini disebut <strong>design tokens</strong>:</p>`,
+      code: J(
+        ':root{',
+        '  --maroon-900:#1E3A8A;',
+        '  --gold-500:#0EA5E9;',
+        '  --radius:16px;',
+        '  --shadow-md:0 4px 12px rgba(30,64,175,.10);',
+        '}'
+      ),
+      codeLang: 'css',
+      afterCode: `
+        <p><strong>Cara membaca:</strong> <code>--maroon-900</code> adalah <strong>variabel</strong>. Kalau suatu komponen butuh warna biru gelap, tinggal tulis <code>color: var(--maroon-900)</code>. Ubah satu variabel → semua komponen ikut berubah.</p>
+        <table class="table">
+          <thead><tr><th>Variabel</th><th>Warna</th><th>Pemakaian</th></tr></thead>
+          <tbody>
+            <tr><td><code>--maroon-900</code></td><td>#1E3A8A</td><td>Header, tombol utama (biru gelap)</td></tr>
+            <tr><td><code>--gold-500</code></td><td>#0EA5E9</td><td>Aksen sky blue, badge</td></tr>
+            <tr><td><code>--cream</code></td><td>#F0F9FF</td><td>Background halaman (biru muda)</td></tr>
+            <tr><td><code>--em-500</code></td><td>#10b981</td><td>Status tersedia (hijau)</td></tr>
+            <tr><td><code>--red-600</code></td><td>#dc2626</td><td>Error, tombol hapus</td></tr>
+          </tbody>
+        </table>
+      `
+    },
+    {
+      id: 'b2-5',
+      title: 'Struktur HTML (Bagian &lt;body&gt;)',
+      body: `
+        <p>Di dalam <code>&lt;body&gt;</code> ada 6 blok utama:</p>`,
+      code: J(
+        '<body>',
+        '  <!-- 1. HEADER -->',
+        '  <header class="header">...logo + voice status...</header>',
+        '',
+        '  <!-- 2. MAIN (4 halaman) -->',
+        '  <main class="main">',
+        '    <section id="page-dashboard" class="page"></section>',
+        '    <section id="page-menu"      class="page hidden"></section>',
+        '    <section id="page-meja"      class="page hidden"></section>',
+        '    <section id="page-laporan"   class="page hidden"></section>',
+        '  </main>',
+        '',
+        '  <!-- 3-6. FLOATING BARS, TOAST, SHEET, NAV -->',
+        '  <div id="sheetPanel"></div>',
+        '  <div id="bottomNav"></div>',
+        '</body>'
+      ),
+      codeLang: 'html',
+      afterCode: `
+        <p><strong>Yang perlu dipahami:</strong></p>
+        <ul>
+          <li><code>&lt;section class="page hidden"&gt;</code> — halaman yang tersembunyi. Kelas <code>hidden</code> = <code>display:none</code>.</li>
+          <li><code>&lt;div id="sheetPanel"&gt;&lt;/div&gt;</code> — kosong di HTML, akan diisi lewat JS</li>
+          <li><strong>Kuncinya:</strong> <code>id</code> dipakai JS untuk menemukan elemen (<code>document.getElementById('...')</code>)</li>
+        </ul>
+      `
+    },
+    {
+      id: 'b2-6',
+      title: 'JavaScript — ICONS Library',
+      body: `
+        <p>Semua ikon SVG disimpan sebagai string di objek <code>ICONS</code>:</p>`,
+      code: J(
+        'const ICONS = {',
+        '  dashboard: \'<rect x="3" y="3" width="7" height="9" rx="1"/>...\',',
+        '  utensils:  \'<path d="M3 2v7c0 1.1.9 2 2 2..."/>\',',
+        '  mic:       \'<path d="M12 2a3 3 0 0 0-3 3v6..."/>\',',
+        '  // ...',
+        '};',
+        '',
+        'function icon(name, size = 18) {',
+        '  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" ...>',
+        '    ${ICONS[name] || \'\'}',
+        '  </svg>`;',
+        '}'
+      ),
+      codeLang: 'js',
+      afterCode: `
+        <p><strong>Cara pakai di HTML lain:</strong></p>
+        <div class="code-wrap">
+          <div class="code-head"><span class="code-lang">js</span><button class="code-copy" onclick="copyCode(this)">Copy</button></div>
+          <pre><code>${'`<button>${icon(\'mic\', 28)}</button>`'}</code></pre>
+        </div>
+        <div class="callout callout-tip">
+          <strong>💡 Kenapa SVG inline?</strong>
+          <p>Tidak perlu library eksternal, ikon selalu tersedia, warna mengikuti <code>currentColor</code>.</p>
+        </div>
+      `
+    },
+    {
+      id: 'b2-7',
+      title: 'Data Menu (MENU)',
+      body: `
+        <p>Daftar menu disimpan sebagai array of objects:</p>`,
+      code: J(
+        'const MENU = [',
+        '  { id: 1, name: \'Rendang Daging\', price: 45000, cat: \'Makanan\',',
+        '    emoji: \'🍖\', tag: \'Best Seller\',',
+        '    grad: \'linear-gradient(135deg,#3B82F6,#1E3A8A)\',',
+        '    desc: \'Daging sapi dimasak 8 jam bumbu Minang\' },',
+        '  // ...',
+        '];'
+      ),
+      codeLang: 'js',
+      afterCode: `
+        <table class="table">
+          <thead><tr><th>Field</th><th>Tipe</th><th>Fungsi</th></tr></thead>
+          <tbody>
+            <tr><td><code>id</code></td><td>Number</td><td>Identitas unik</td></tr>
+            <tr><td><code>name</code></td><td>String</td><td>Nama menu</td></tr>
+            <tr><td><code>price</code></td><td>Number</td><td>Harga (Rupiah)</td></tr>
+            <tr><td><code>cat</code></td><td>String</td><td>Kategori (Makanan/Minuman)</td></tr>
+            <tr><td><code>emoji</code></td><td>String</td><td>Emoji (jika tidak ada gambar)</td></tr>
+            <tr><td><code>tag</code></td><td>String</td><td>Label (Best Seller, Khas)</td></tr>
+            <tr><td><code>grad</code></td><td>String</td><td>Gradien background thumbnail</td></tr>
+            <tr><td><code>desc</code></td><td>String</td><td>Deskripsi singkat menu</td></tr>
+          </tbody>
+        </table>
+      `
+    },
+    {
+      id: 'b2-8',
+      title: 'State — Otak Aplikasi',
+      body: `
+        <p>Semua data aplikasi ada di <strong>1 objek</strong> <code>state</code>:</p>`,
+      code: J(
+        'const state = {',
+        '  tab: \'dashboard\',      // Tab aktif saat ini',
+        '  menu: MENU,            // Daftar menu',
+        '  menuFilter: \'Semua\',   // Filter kategori',
+        '  searchTerm: \'\',        // Kata kunci pencarian',
+        '  tables: [],            // Daftar meja',
+        '  cart: [],              // Keranjang belanja',
+        '  activeTable: null,     // Meja yang sedang dipilih',
+        '  orders: [],            // Riwayat transaksi',
+        '  listening: false,      // Status voice command',
+        '  paymentMethod: \'Tunai\',',
+        '  customerPhone: \'\',',
+        '  lastOrder: null',
+        '};'
+      ),
+      codeLang: 'js',
+      afterCode: `
+        <p><strong>Filosofi:</strong> Semua data ada di 1 objek. Ketika ingin mengubah UI:</p>
+        <ol>
+          <li><strong>Ubah</strong> properti di <code>state</code></li>
+          <li><strong>Panggil</strong> fungsi render (misal <code>renderMenu()</code>)</li>
+        </ol>
+        <p><strong>Contoh perubahan state:</strong></p>
+        <div class="code-wrap">
+          <div class="code-head"><span class="code-lang">js</span><button class="code-copy" onclick="copyCode(this)">Copy</button></div>
+          <pre><code>${'// User klik tombol "+" pada Rendang\naddToCart(1);\n\n// Isi addToCart:\nstate.cart.push({ id: 1, name: \'Rendang\', price: 45000, qty: 1 }); // 1. Ubah state\nrenderCartBar(); // 2. Render ulang bar keranjang'}</code></pre>
+        </div>
+      `
+    },
+    {
+      id: 'b2-9',
+      title: 'Fungsi Helper',
+      body: `
+        <p>Dua helper penting yang sering dipakai:</p>
+        <h4>1. rupiah(n) — Format Angka jadi "Rp 45.000"</h4>`,
+      code: J(
+        'const rupiah = (n) => \'Rp \' + Number(n || 0).toLocaleString(\'id-ID\');'
+      ),
+      codeLang: 'js',
+      afterCode: `
+        <ul>
+          <li><code>toLocaleString('id-ID')</code> → otomatis pakai pemisah ribuan Indonesia (titik)</li>
+          <li><code>Number(n || 0)</code> → proteksi jika <code>n</code> null/undefined</li>
+        </ul>
+        <h4>2. normalize(text) — Bersihkan Teks untuk Parser Suara</h4>
+        <div class="code-wrap">
+          <div class="code-head"><span class="code-lang">js</span><button class="code-copy" onclick="copyCode(this)">Copy</button></div>
+          <pre><code>${'function normalize(text) {\n  return text.toLowerCase()\n    .replace(/[^\\p{L}\\p{N}\\s]/gu, \' \')  // hapus tanda baca\n    .replace(/\\s+/g, \' \')                // multiple spasi → 1 spasi\n    .trim();\n}'}</code></pre>
+        </div>
+        <p>Contoh: <code>"Tambah Rendang, donk!!"</code> → <code>"tambah rendang donk"</code></p>
+      `
+    },
+    {
+      id: 'b2-10',
+      title: 'Render Dashboard',
+      body: `
+        <p>Pola render pada dashboard:</p>`,
+      code: J(
+        'function renderDashboard() {',
+        '  const el = document.getElementById(\'page-dashboard\');',
+        '  const rev = todayRevenue();',
+        '  const occupied = state.tables.filter(t => t.status === \'occupied\').length;',
+        '',
+        '  el.innerHTML = `',
+        '    <div class="card-hero">',
+        '      <div class="hero-value">${rupiah(rev)}</div>',
+        '    </div>',
+        '    <div class="stat-grid">',
+        '      ${stat(\'receipt\', \'maroon\', \'Pesanan\', state.orders.length, \'transaksi\')}',
+        '    </div>',
+        '  `;',
+        '}'
+      ),
+      codeLang: 'js',
+      afterCode: `
+        <p><strong>Pola yang digunakan:</strong></p>
+        <ol>
+          <li>Ambil elemen dengan <code>getElementById</code></li>
+          <li>Bangun HTML string dengan <strong>template literals</strong> (backtick)</li>
+          <li>Set <code>.innerHTML = ...</code></li>
+        </ol>
+        <div class="callout callout-info">
+          <strong>📌 Info</strong>
+          <p>Ini adalah cara render paling sederhana di vanilla JS. Di framework (React, Vue) ini otomatis, tapi mempelajarinya manual = memahami fundamental.</p>
+        </div>
+      `
+    },
+    {
+      id: 'b2-11',
+      title: 'Render Menu + Filter',
+      body: `
+        <p>Pencarian dan filter menggunakan <code>Array.filter()</code>:</p>`,
+      code: J(
+        'function renderMenuGrid() {',
+        '  const grid = document.getElementById(\'menuGrid\');',
+        '  const q = state.searchTerm.trim().toLowerCase();',
+        '  const items = state.menu.filter((m) => {',
+        '    const okCat = state.menuFilter === \'Semua\' || m.cat === state.menuFilter;',
+        '    const okQ   = !q || m.name.toLowerCase().includes(q);',
+        '    return okCat && okQ;',
+        '  });',
+        '  grid.innerHTML = items.map(menuCard).join(\'\');',
+        '}'
+      ),
+      codeLang: 'js',
+      afterCode: `
+        <p><strong>Alur:</strong></p>
+        <ol>
+          <li>Ambil kata kunci (<code>state.searchTerm</code>)</li>
+          <li>Filter <code>state.menu</code> dengan 2 kondisi: kategori cocok DAN nama mengandung kata kunci</li>
+          <li>Convert tiap menu jadi HTML string pakai <code>menuCard(m)</code></li>
+          <li>Gabung jadi satu string pakai <code>.join('')</code></li>
+          <li>Assign ke <code>.innerHTML</code></li>
+        </ol>
+        <div class="callout callout-tip">
+          <strong>💡 Konsep penting</strong>
+          <p>Array <code>.map()</code> + <code>.join('')</code> — pola umum untuk render list.</p>
+        </div>
+      `
+    },
+    {
+      id: 'b2-12',
+      title: 'Keranjang & Pembayaran',
+      body: `
+        <h4>addToCart(id)</h4>
+        <div class="code-wrap">
+          <div class="code-head"><span class="code-lang">js</span><button class="code-copy" onclick="copyCode(this)">Copy</button></div>
+          <pre><code>${'function addToCart(id) {\n  const item = state.menu.find(m => m.id === id);\n  if (!item) return;\n\n  const existing = state.cart.find(c => c.id === id);\n  if (existing) existing.qty += 1;           // Sudah ada → tambah qty\n  else state.cart.push({ ...item, qty: 1 }); // Baru → push\n\n  renderCartBar();\n  if (state.tab === \'menu\') renderMenuGrid();\n}'}</code></pre>
+        </div>
+        <p><strong>Logika cerdas:</strong></p>
+        <ul>
+          <li>Kalau item sudah di keranjang → <code>qty += 1</code> (tidak duplikat)</li>
+          <li>Kalau belum → push sebagai item baru</li>
+        </ul>
+        <h4>cartTotal() &amp; cartCount()</h4>
+        <div class="code-wrap">
+          <div class="code-head"><span class="code-lang">js</span><button class="code-copy" onclick="copyCode(this)">Copy</button></div>
+          <pre><code>${'const cartTotal = () => state.cart.reduce((s, c) => s + c.price * c.qty, 0);\nconst cartCount = () => state.cart.reduce((s, c) => s + c.qty, 0);'}</code></pre>
+        </div>
+        <p><strong><code>reduce()</code></strong> adalah fungsi array untuk <strong>meringkas</strong> jadi 1 nilai:</p>
+        <ul>
+          <li><code>cartTotal()</code> → total harga = Σ(price × qty)</li>
+          <li><code>cartCount()</code> → total item = Σqty</li>
+        </ul>
+      `
+    },
+    {
+      id: 'b2-13',
+      title: 'Struk & WhatsApp',
+      body: `
+        <p>Struk digital dibuat dengan format teks WhatsApp:</p>
+        <h4>buildReceiptText — Format Teks</h4>
+        <div class="code-wrap">
+          <div class="code-head"><span class="code-lang">js</span><button class="code-copy" onclick="copyCode(this)">Copy</button></div>
+          <pre><code>${'function buildReceiptText(order) {\n  const lines = [];\n  lines.push(\'*SIANG MALAM - Restoran Padang*\');\n  lines.push(\'_\' + todayLabel + \'_\');\n  lines.push(\'\');\n  lines.push(\'No. \' + order.id);\n  lines.push(\'Meja: \' + order.table);\n  lines.push(\'*TOTAL: \' + rupiah(order.total) + \'*\');\n  lines.push(\'Terima kasih 🙏\');\n  return lines.join(\'\\n\');\n}'}</code></pre>
+        </div>
+        <h4>Kirim ke WhatsApp</h4>
+        <div class="code-wrap">
+          <div class="code-head"><span class="code-lang">js</span><button class="code-copy" onclick="copyCode(this)">Copy</button></div>
+          <pre><code>${'function sendReceiptToWhatsApp() {\n  let phone = document.getElementById(\'receiptPhone\').value.trim();\n  phone = phone.replace(/\\D/g, \'\');               // hapus non-digit\n  if (phone.startsWith(\'0\')) phone = \'62\' + phone.slice(1);\n  if (!phone.startsWith(\'62\')) phone = \'62\' + phone;\n\n  const text = encodeURIComponent(buildReceiptText(order));\n  window.open(`https://wa.me/${phone}?text=${text}`, \'_blank\');\n}'}</code></pre>
+        </div>
+        <div class="callout callout-info">
+          <strong>📌 Trik penting</strong>
+          <ul>
+            <li><code>*bold*</code> dan <code>_italic_</code> → format WhatsApp</li>
+            <li><code>\\n</code> → baris baru</li>
+            <li><code>encodeURIComponent(text)</code> → aman di URL</li>
+            <li><code>wa.me/62xxx?text=...</code> → buka chat dengan pesan prefilled</li>
+            <li><strong>Normalisasi nomor</strong>: <code>08xx</code> → <code>628xx</code></li>
+          </ul>
+        </div>
+      `
+    },
+    {
+      id: 'b2-14',
+      title: 'Voice Command',
+      body: `
+        <p>Menggunakan <strong>Web Speech API</strong> bawaan browser:</p>
+        <h4>Setup Recognition</h4>
+        <div class="code-wrap">
+          <div class="code-head"><span class="code-lang">js</span><button class="code-copy" onclick="copyCode(this)">Copy</button></div>
+          <pre><code>${'const SR = window.SpeechRecognition || window.webkitSpeechRecognition;\nif (!SR) return;\n\nrecognition = new SR();\nrecognition.lang = \'id-ID\';        // Bahasa Indonesia\nrecognition.continuous = true;     // Terus mendengar\nrecognition.interimResults = true; // Hasil sementara'}</code></pre>
+        </div>
+        <h4>Parser Perintah — handleCommand()</h4>
+        <div class="code-wrap">
+          <div class="code-head"><span class="code-lang">js</span><button class="code-copy" onclick="copyCode(this)">Copy</button></div>
+          <pre><code>${'function handleCommand(raw) {\n  const t = normalize(raw);\n\n  // 1. Pilih meja bernomor (regex)\n  const tableMatch = t.match(/\\bmeja\\s*(?:nomor|no)?\\s*(\\d{1,2})\\b/);\n  if (tableMatch) { /* ... */ return; }\n\n  // 2. Tambah/pesan item\n  if (/\\b(tambah|pesan|order|beli)\\b/.test(t)) {\n    const item = findMenuItem(t);\n    if (item) { addToCart(item.id); toast(\'+ \' + item.name, \'success\'); }\n    return;\n  }\n\n  // 3. Bayar\n  if (/\\b(bayar|checkout|selesai)\\b/.test(t)) { checkout(); return; }\n\n  // 4. Navigasi\n  if (/\\b(menu|katalog)\\b/.test(t))  { go(\'menu\'); return; }\n  if (/\\b(meja|table)\\b/.test(t))    { go(\'meja\'); return; }\n  if (/\\b(laporan|omzet)\\b/.test(t)) { go(\'laporan\'); return; }\n}'}</code></pre>
+        </div>
+        <h4>Cara Membaca Regex</h4>
+        <table class="table">
+          <thead><tr><th>Regex</th><th>Arti</th></tr></thead>
+          <tbody>
+            <tr><td><code>\\b</code></td><td>Word boundary (batas kata)</td></tr>
+            <tr><td><code>\\s*</code></td><td>0 atau lebih spasi</td></tr>
+            <tr><td><code>(\\d{1,2})</code></td><td>Group: 1–2 digit angka</td></tr>
+            <tr><td><code>.test(t)</code></td><td>Apakah <code>t</code> mengandung pola ini?</td></tr>
+          </tbody>
+        </table>
+        <h4>Tabel Perintah Suara</h4>
+        <table class="table">
+          <thead><tr><th>Ucapan</th><th>Aksi</th></tr></thead>
+          <tbody>
+            <tr><td>"meja 5"</td><td>Pilih meja 5</td></tr>
+            <tr><td>"tambah rendang"</td><td>Tambah Rendang ke keranjang</td></tr>
+            <tr><td>"bayar"</td><td>Buka sheet pembayaran</td></tr>
+            <tr><td>"buka menu"</td><td>Navigasi ke Menu</td></tr>
+            <tr><td>"laporan"</td><td>Navigasi ke Laporan</td></tr>
+            <tr><td>"hapus" / "bersihkan"</td><td>Kosongkan keranjang</td></tr>
+          </tbody>
+        </table>
+      `
+    },
+    {
+      id: 'b2-15',
+      title: 'Inisialisasi Aplikasi',
+      body: `
+        <p>Fungsi terakhir yang dipanggil saat halaman siap:</p>`,
+      code: J(
+        'function initApp() {',
+        '  renderNav();         // bangun tombol navigasi bawah',
+        '  renderTab();         // render tab aktif (dashboard)',
+        '  renderCartBar();     // render bar keranjang',
+        '  initSpeech();        // siapkan Web Speech API',
+        '',
+        '  document.getElementById(\'voiceStatus\')',
+        '    .addEventListener(\'click\', toggleListening);',
+        '',
+        '  document.addEventListener(\'keydown\', (e) => {',
+        '    if (e.key === \'Escape\') closeSheet();',
+        '  });',
+        '}',
+        '',
+        'document.addEventListener(\'DOMContentLoaded\', initApp);'
+      ),
+      codeLang: 'js',
+      afterCode: `
+        <div class="callout callout-info">
+          <strong>📌 Info</strong>
+          <p><code>DOMContentLoaded</code> = event yang terpicu saat HTML selesai dimuat (sebelum gambar). Cocok untuk inisialisasi.</p>
+        </div>
+      `
+    },
+    {
+      id: 'b2-16',
+      title: 'Menguji Aplikasi',
+      body: `
+        <h4>Langkah Pengujian:</h4>
+        <ol>
+          <li>Buka <strong>File Explorer</strong> → masuk ke folder <code>siang-malam-pos</code></li>
+          <li><strong>Double-click</strong> <code>index.html</code></li>
+          <li>File akan terbuka di browser default (Chrome/Edge)</li>
+          <li>Coba fitur:
+            <ul>
+              <li>Klik tab <strong>Menu</strong> → tambah item</li>
+              <li>Klik tab <strong>Meja</strong> → pilih meja</li>
+              <li>Klik <strong>Bayar</strong> → pilih metode → selesaikan</li>
+              <li>Cek struk & tombol WhatsApp</li>
+            </ul>
+          </li>
+        </ol>
+        <div class="callout callout-warn">
+          <strong>⚠️ Jika Voice Command Tidak Jalan</strong>
+          <ul>
+            <li>Buka via <strong>https</strong> atau <strong>localhost</strong> (bukan <code>file://</code>)</li>
+            <li>Chrome/Edge wajib</li>
+            <li>Beri izin mikrofon</li>
+          </ul>
+        </div>
+        <h4>Cara Cepat via Localhost:</h4>
+        <p>Buka <strong>Command Prompt</strong> (Win+R → <code>cmd</code>), ketik:</p>
+        <div class="code-wrap">
+          <div class="code-head"><span class="code-lang">bash</span><button class="code-copy" onclick="copyCode(this)">Copy</button></div>
+          <pre><code>cd Desktop\siang-malam-pos
+python -m http.server 8080</code></pre>
+        </div>
+        <p>Jika <code>python</code> tidak ada, coba <code>py -m http.server 8080</code>. Buka browser: <a href="http://localhost:8080" target="_blank">http://localhost:8080</a></p>
+      `
+    }
+  ]
+},
+
+/* ==================== BAB 3 ==================== */
+{
+  id: 'bab3',
+  title: 'BAB 3 — Publish ke GitHub',
+  icon: '🚀',
+  desc: 'Upload ke GitHub dan publish via GitHub Pages',
+  sections: [
+    {
+      id: 'b3-1',
+      title: 'Kenapa GitHub?',
+      body: `
+        <table class="table">
+          <thead><tr><th>Alasan</th><th>Manfaat</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Gratis hosting</strong></td><td>GitHub Pages tidak bayar</td></tr>
+            <tr><td><strong>HTTPS otomatis</strong></td><td>Wajib untuk PWA & Voice API</td></tr>
+            <tr><td><strong>Version control</strong></td><td>Bisa lacak perubahan kode</td></tr>
+            <tr><td><strong>Portofolio</strong></td><td>Link bisa dibagikan di CV/LinkedIn</td></tr>
+          </tbody>
+        </table>
+        <div class="callout callout-info">
+          <strong>📌 Yang di-upload</strong>
+          <p>Hanya <strong>2 item</strong>: <code>index.html</code> dan folder <code>icons/</code>. Modul pembelajaran ini disimpan terpisah.</p>
+        </div>
+      `
+    },
+    {
+      id: 'b3-2',
+      title: 'Persiapan Akun GitHub',
+      body: `
+        <h4>Langkah 1 — Buka GitHub</h4>
+        <ol>
+          <li>Browser → <a href="https://github.com" target="_blank">https://github.com</a></li>
+          <li>Klik <strong>Sign up</strong> (kanan atas)</li>
+          <li>Isi:
+            <ul>
+              <li><strong>Email</strong>: email aktif Anda</li>
+              <li><strong>Password</strong>: minimal 8 karakter, ada angka & huruf</li>
+              <li><strong>Username</strong>: unik, huruf kecil & angka (misal <code>budi-siangmalam</code>)</li>
+            </ul>
+          </li>
+          <li>Verifikasi puzzle & klik <strong>Create account</strong></li>
+          <li><strong>Cek email</strong> → klik link verifikasi</li>
+        </ol>
+        <h4>Langkah 2 — Login</h4>
+        <p>Buka <a href="https://github.com/login" target="_blank">https://github.com/login</a>, masuk dengan akun tadi.</p>
+      `,
+      checklist: [
+        'Akun GitHub sudah dibuat',
+        'Email sudah diverifikasi',
+        'Sudah berhasil login'
+      ]
+    },
+    {
+      id: 'b3-3',
+      title: 'Membuat Repository',
+      body: `
+        <h4>Langkah:</h4>
+        <ol>
+          <li>Setelah login, klik ikon <strong>+</strong> (kanan atas) → <strong>New repository</strong></li>
+          <li>Isi form:
+            <ul>
+              <li><strong>Repository name</strong>: <code>siang-malam-pos</code></li>
+              <li><strong>Description</strong>: <code>Aplikasi POS Restoran Padang — Modul Pembelajaran</code></li>
+              <li><strong>Public</strong> ← <strong>wajib</strong>, agar gratis</li>
+              <li><strong>Add a README file</strong>: ❌ <strong>jangan centang</strong></li>
+            </ul>
+          </li>
+          <li>Klik <strong>Create repository</strong></li>
+        </ol>
+        <p>Anda akan dibawa ke halaman kosong repository baru.</p>
+      `,
+      checklist: [
+        'Repository siang-malam-pos dibuat',
+        'Set sebagai Public',
+        'Tidak ada README (agar bisa upload sendiri)'
+      ]
+    },
+    {
+      id: 'b3-4',
+      title: 'Upload File ke GitHub',
+      body: `
+        <h4>Cara A — Upload Manual via Browser (Direkomendasikan)</h4>
+        <ol>
+          <li>Di halaman repository kosong, klik link <strong>"uploading an existing file"</strong></li>
+          <li>Buka <strong>File Explorer</strong> → masuk ke folder <code>siang-malam-pos</code></li>
+          <li><strong>Pilih kedua item</strong> (Ctrl+klik): file <code>index.html</code> + folder <code>icons/</code></li>
+          <li><strong>Drag &amp; drop</strong> keduanya ke area upload di browser</li>
+          <li>Tunggu proses selesai — akan ada preview file:
+            <div class="code-wrap" style="margin-top:8px">
+              <div class="code-head"><span class="code-lang">preview</span><button class="code-copy" onclick="copyCode(this)">Copy</button></div>
+              <pre><code>icons/icon-192.png
+icons/icon-512.png
+index.html</code></pre>
+            </div>
+          </li>
+          <li><strong>Scroll ke bawah</strong>, isi <strong>Commit changes</strong>: <code>Upload pertama - Siang Malam POS</code></li>
+          <li>Klik <strong>Commit changes</strong> (tombol hijau)</li>
+          <li>✅ Verifikasi: file-file ter-upload di root repository</li>
+        </ol>
+        <div class="callout callout-tip">
+          <strong>💡 Alternatif Cara B (Git CLI)</strong>
+          <p>Jika familiar terminal, bisa pakai: <code>git init → git add index.html icons/ → git commit → git push</code></p>
+        </div>
+      `,
+      checklist: [
+        'File index.html ter-upload di root repository',
+        'Folder icons/ ter-upload beserta 2 gambar PNG',
+        'Commit message sudah diisi',
+        'Halaman repository menampilkan 3 file: index.html + 2 icon'
+      ]
+    },
+    {
+      id: 'b3-5',
+      title: 'Mengaktifkan GitHub Pages',
+      body: `
+        <h4>Langkah:</h4>
+        <ol>
+          <li>Di halaman repository, klik tab <strong>Settings</strong> (atas)</li>
+          <li><strong>Scroll sidebar kiri</strong> → klik <strong>Pages</strong></li>
+          <li>Di bagian <strong>Build and deployment</strong>:
+            <ul>
+              <li><strong>Source</strong>: <code>Deploy from a branch</code></li>
+              <li><strong>Branch</strong>: pilih <code>main</code> → folder <code>/ (root)</code></li>
+            </ul>
+          </li>
+          <li>Klik <strong>Save</strong></li>
+          <li><strong>Tunggu 1–2 menit</strong></li>
+          <li>Refresh halaman Settings → Pages</li>
+        </ol>
+        <div class="callout callout-tip">
+          <strong>✅ Jika berhasil:</strong>
+          <p>Akan muncul kotak hijau berisi:<br>
+          <strong>Your site is live at</strong><br>
+          <code>https://USERNAME.github.io/siang-malam-pos/</code></p>
+        </div>
+        <h4>Verifikasi Live</h4>
+        <ol>
+          <li><strong>Klik URL</strong> di kotak hijau</li>
+          <li>Aplikasi Siang Malam POS akan terbuka</li>
+          <li>Coba fitur seperti biasa</li>
+        </ol>
+        <p>🎉 <strong>Aplikasi sudah online!</strong></p>
+      `,
+      checklist: [
+        'GitHub Pages sudah diaktifkan',
+        'Branch main, folder / (root)',
+        'URL live sudah bisa diakses',
+        'Aplikasi tampil di browser dari URL publik'
+      ]
+    },
+    {
+      id: 'b3-6',
+      title: 'Update Aplikasi',
+      body: `
+        <p>Jika nanti Anda edit <code>index.html</code> dan ingin update:</p>
+        <ol>
+          <li>Di halaman repo → klik file <code>index.html</code></li>
+          <li>Klik ikon <strong>pensil</strong> (kanan atas) → edit</li>
+          <li>Atau: <strong>drag &amp; drop</strong> file baru untuk replace</li>
+          <li><strong>Commit changes</strong> → ketik deskripsi perubahan → Commit</li>
+          <li>GitHub Pages <strong>otomatis rebuild</strong> dalam 1–2 menit</li>
+          <li>Refresh URL → perubahan tampil</li>
+        </ol>
+        <div class="callout callout-warn">
+          <strong>⚠️ Tips: Jika perubahan tidak tampil</strong>
+          <p>Tekan <strong>Ctrl+Shift+R</strong> (hard refresh) di browser untuk buang cache.</p>
+        </div>
+      `
+    },
+    {
+      id: 'b3-7',
+      title: 'Berbagi URL',
+      body: `
+        <p>URL siap dibagikan:</p>
+        <div class="code-wrap">
+          <div class="code-head"><span class="code-lang">url</span><button class="code-copy" onclick="copyCode(this)">Copy</button></div>
+          <pre><code>https://USERNAME.github.io/siang-malam-pos/</code></pre>
+        </div>
+        <p><strong>Ganti <code>USERNAME</code></strong> dengan username GitHub Anda. Contoh:</p>
+        <div class="code-wrap">
+          <div class="code-head"><span class="code-lang">url</span><button class="code-copy" onclick="copyCode(this)">Copy</button></div>
+          <pre><code>https://budi-siangmalam.github.io/siang-malam-pos/</code></pre>
+        </div>
+        <h4>Bagikan ke:</h4>
+        <ul>
+          <li>WA grup kelas</li>
+          <li>Email ke dosen/guru</li>
+          <li>CV/LinkedIn (bagian Portofolio)</li>
+          <li>Bio Instagram</li>
+        </ul>
+      `
+    },
+    {
+      id: 'b3-8',
+      title: 'Install ke Home Screen',
+      body: `
+        <h4>Android Chrome:</h4>
+        <ol>
+          <li>Buka URL di Chrome</li>
+          <li>Klik <strong>⋮</strong> (menu) → <strong>Add to Home screen</strong></li>
+          <li>Beri nama: <strong>Siang Malam POS</strong></li>
+          <li>Klik <strong>Add</strong></li>
+          <li>Ikon muncul di home screen → tap untuk buka</li>
+        </ol>
+        <h4>iPhone Safari:</h4>
+        <ol>
+          <li>Buka URL di Safari</li>
+          <li>Klik ikon <strong>Share</strong> (kotak dengan panah ke atas)</li>
+          <li>Scroll → <strong>Add to Home Screen</strong></li>
+          <li>Klik <strong>Add</strong></li>
+        </ol>
+        <div class="callout callout-info">
+          <strong>📌 Info PWA</strong>
+          <p>Untuk install sebagai PWA penuh (dengan manifest), Anda perlu tambah <code>manifest.json</code>. Tapi ini di luar cakupan modul ini — shortcut di atas sudah cukup.</p>
+        </div>
+      `
+    },
+    {
+      id: 'b3-9',
+      title: 'Troubleshooting',
+      body: `
+        <table class="table">
+          <thead><tr><th>Masalah</th><th>Penyebab</th><th>Solusi</th></tr></thead>
+          <tbody>
+            <tr><td><strong>404 Not Found</strong></td><td>File tidak di root, atau Pages belum aktif</td><td>Pastikan <code>index.html</code> di root, tunggu 2 menit</td></tr>
+            <tr><td><strong>Ikon tidak muncul</strong></td><td>Folder <code>icons/</code> tidak ter-upload</td><td>Cek di repo: harus ada <code>icons/icon-192.png</code></td></tr>
+            <tr><td><strong>Halaman putih</strong></td><td>Path CSS/JS salah</td><td>Single-file → seharusnya aman. Cek console (F12)</td></tr>
+            <tr><td><strong>Voice tidak jalan</strong></td><td>Bukan HTTPS</td><td>GitHub Pages sudah HTTPS. Cek browser</td></tr>
+            <tr><td><strong>Update tidak tampil</strong></td><td>Cache browser</td><td>Hard refresh: <strong>Ctrl+Shift+R</strong></td></tr>
+          </tbody>
+        </table>
+      `
+    }
+  ]
+},
+
+/* ==================== KUIS ==================== */
+{
+  id: 'quiz',
+  title: 'Kuis Akhir',
+  icon: '🎯',
+  desc: 'Uji pemahaman Anda',
+  isQuiz: true,
+  sections: []
+}
+];
+
+/* ==================== DATA KUIS ==================== */
+const QUIZ_DATA = [
+  {
+    q: 'Apa fungsi dari <meta name="viewport"> dalam aplikasi ini?',
+    options: [
+      'Menampilkan logo di header',
+      'Membuat tampilan responsif di HP',
+      'Mengatur judul tab browser',
+      'Menambah animasi'
+    ],
+    answer: 1
+  },
+  {
+    q: 'Apa yang dimaksud dengan "design tokens" dalam CSS?',
+    options: [
+      'Template desain di Figma',
+      'Variabel CSS di :root yang bisa dipakai ulang',
+      'File gambar untuk desain',
+      'Font kustom'
+    ],
+    answer: 1
+  },
+  {
+    q: 'Di mana semua state aplikasi ini disimpan?',
+    options: [
+      'Database MySQL',
+      'Satu objek JavaScript bernama state',
+      'localStorage browser',
+      'File JSON terpisah'
+    ],
+    answer: 1
+  },
+  {
+    q: 'Apa fungsi dari Array.reduce() pada cartTotal()?',
+    options: [
+      'Menghapus item terakhir',
+      'Menambahkan item baru',
+      'Meringkas array jadi satu nilai (total harga)',
+      'Mengurutkan item'
+    ],
+    answer: 2
+  },
+  {
+    q: 'Bagaimana cara mengubah nomor 08123456789 menjadi format WhatsApp?',
+    options: [
+      'Langsung pakai 08123456789',
+      'Ganti 0 jadi +62 → +628123456789',
+      'Ganti 0 jadi 62 → 628123456789',
+      'Tidak perlu diubah'
+    ],
+    answer: 2
+  },
+  {
+    q: 'Apa fungsi dari encodeURIComponent() saat mengirim struk ke WhatsApp?',
+    options: [
+      'Mengenkripsi pesan agar aman',
+      'Membuat teks aman untuk URL (spasi → %20, dll)',
+      'Mengompres teks agar lebih pendek',
+      'Mengubah bahasa teks'
+    ],
+    answer: 1
+  },
+  {
+    q: 'API browser apa yang digunakan untuk voice command?',
+    options: [
+      'AudioContext API',
+      'Web Speech API',
+      'Web Audio API',
+      'MediaStream API'
+    ],
+    answer: 1
+  },
+  {
+    q: 'Di GitHub Pages, di mana file index.html harus diletakkan agar aplikasi bisa diakses?',
+    options: [
+      'Di folder /src',
+      'Di root repository (satu level dengan settings)',
+      'Di folder /public',
+      'Di folder /docs'
+    ],
+    answer: 1
+  }
+];
+
+/* ==========================================================
+   LOGIKA APLIKASI
+   ========================================================== */
+
+let appState = {
+  currentModule: 'bab1',
+  currentSection: 0,
+  progress: {},
+  quizAnswers: {},
+  quizChecked: {},
+  theme: 'light'
+};
+
+/* ============ STORAGE ============ */
+const STORAGE_KEY = 'pwa-modul-v1';
+
+function saveToStorage() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      progress: appState.progress,
+      quizAnswers: appState.quizAnswers,
+      quizChecked: appState.quizChecked,
+      theme: appState.theme
+    }));
+  } catch(e) {}
+}
+
+function loadFromStorage() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const data = JSON.parse(raw);
+    appState.progress = data.progress || {};
+    appState.quizAnswers = data.quizAnswers || {};
+    appState.quizChecked = data.quizChecked || {};
+    appState.theme = data.theme || 'light';
+  } catch(e) {}
+}
+
+/* ============ HIGHLIGHTER ============ */
+function highlight(code) {
+  const escaped = code
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+
+  return escaped.replace(
+    /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|(`(?:\\.|[^`\\])*`|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|\b(const|let|var|function|return|if|else|for|while|class|new|async|await|import|export|from|try|catch|throw|true|false|null|undefined|typeof|switch|case|break|default|do|in|of|this)\b|\b(\d+\.?\d*)\b/g,
+    (m, comment, str, kw, num) => {
+      if (comment) return '<span class="hl-comment">' + comment + '</span>';
+      if (str) return '<span class="hl-string">' + str + '</span>';
+      if (kw) return '<span class="hl-keyword">' + kw + '</span>';
+      if (num) return '<span class="hl-number">' + num + '</span>';
+      return m;
+    }
+  );
+}
+
+/* ============ COPY CODE ============ */
+function copyCode(btn) {
+  const wrap = btn.closest('.code-wrap');
+  const pre = wrap.querySelector('pre code');
+  const text = pre.textContent;
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = 'Copied!';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.textContent = 'Copy';
+        btn.classList.remove('copied');
+      }, 1500);
+    }).catch(() => fallbackCopy(text, btn));
+  } else {
+    fallbackCopy(text, btn);
+  }
+}
+
+function fallbackCopy(text, btn) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try {
+    document.execCommand('copy');
+    btn.textContent = 'Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.textContent = 'Copy';
+      btn.classList.remove('copied');
+    }, 1500);
+  } catch(e) {}
+  document.body.removeChild(ta);
+}
+
+/* ============ THEME ============ */
+function toggleTheme() {
+  appState.theme = appState.theme === 'light' ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', appState.theme);
+  document.getElementById('themeToggle').textContent = appState.theme === 'dark' ? '☀️' : '🌙';
+  saveToStorage();
+}
+
+/* ============ DRAWER (mobile) ============ */
+function toggleDrawer() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('drawerOverlay').classList.toggle('open');
+}
+
+function closeDrawer() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('drawerOverlay').classList.remove('open');
+}
+
+/* ============ RENDER TOC ============ */
+function renderTOC() {
+  const toc = document.getElementById('toc');
+  toc.innerHTML = MODULES.map(mod => {
+    const isActive = appState.currentModule === mod.id;
+    const sectionsHtml = mod.sections.map((sec, idx) => {
+      const done = appState.progress[sec.id];
+      const active = appState.currentModule === mod.id && appState.currentSection === idx;
+      return `<li class="toc-section ${done ? 'done' : ''} ${active ? 'active' : ''}"
+        onclick="selectSection('${mod.id}', ${idx})">
+        <span class="check">${done ? '✓' : ''}</span>
+        <span>${sec.title}</span>
+      </li>`;
+    }).join('');
+
+    return `<div class="toc-module ${isActive ? 'open' : ''}">
+      <button class="toc-module-btn ${isActive ? 'active' : ''}" onclick="selectModule('${mod.id}')">
+        <span class="toc-icon">${mod.icon}</span>
+        <span>${mod.title}</span>
+      </button>
+      <ul class="toc-sections">${sectionsHtml}</ul>
+    </div>`;
+  }).join('');
+}
+
+/* ============ UPDATE PROGRESS ============ */
+function updateProgress() {
+  const totalSections = MODULES.reduce((sum, m) => sum + m.sections.length, 0) + 1;
+  const doneCount = Object.keys(appState.progress).filter(k => appState.progress[k]).length;
+  const quizDone = Object.keys(appState.quizChecked).filter(k => appState.quizChecked[k]).length;
+  const totalDone = doneCount + (quizDone === QUIZ_DATA.length && quizDone > 0 ? 1 : 0);
+  const percent = Math.round((totalDone / totalSections) * 100);
+
+  document.getElementById('progressFill').style.width = percent + '%';
+  document.getElementById('progressPercent').textContent = percent + '%';
+  document.getElementById('progressText').textContent = `${totalDone} dari ${totalSections} bagian selesai`;
+}
+
+/* ============ RESET PROGRESS ============ */
+function resetProgress() {
+  if (!confirm('Yakin ingin mereset semua progress belajar?')) return;
+  appState.progress = {};
+  appState.quizAnswers = {};
+  appState.quizChecked = {};
+  saveToStorage();
+  renderTOC();
+  renderContent();
+  updateProgress();
+}
+
+/* ============ NAVIGASI ============ */
+function selectModule(modId) {
+  appState.currentModule = modId;
+  appState.currentSection = 0;
+  renderTOC();
+  renderContent();
+  updateNavButtons();
+  closeDrawer();
+  document.querySelector('.content').scrollTop = 0;
+  window.scrollTo(0, 0);
+}
+
+function selectSection(modId, sectionIdx) {
+  appState.currentModule = modId;
+  appState.currentSection = sectionIdx;
+  renderTOC();
+  renderContent();
+  updateNavButtons();
+  closeDrawer();
+  window.scrollTo(0, 0);
+}
+
+function nextSection() {
+  const mod = MODULES.find(m => m.id === appState.currentModule);
+  if (!mod) return;
+
+  if (!mod.isQuiz && mod.sections[appState.currentSection]) {
+    appState.progress[mod.sections[appState.currentSection].id] = true;
+    saveToStorage();
+  }
+
+  if (appState.currentSection < mod.sections.length - 1) {
+    appState.currentSection++;
+    renderTOC();
+    renderContent();
+    updateNavButtons();
+    window.scrollTo(0, 0);
+  } else {
+    const modIdx = MODULES.findIndex(m => m.id === appState.currentModule);
+    if (modIdx < MODULES.length - 1) {
+      appState.currentModule = MODULES[modIdx + 1].id;
+      appState.currentSection = 0;
+      renderTOC();
+      renderContent();
+      updateNavButtons();
+      window.scrollTo(0, 0);
+    }
+  }
+}
+
+function prevSection() {
+  const mod = MODULES.find(m => m.id === appState.currentModule);
+  if (!mod) return;
+
+  if (appState.currentSection > 0) {
+    appState.currentSection--;
+    renderTOC();
+    renderContent();
+    updateNavButtons();
+    window.scrollTo(0, 0);
+  } else {
+    const modIdx = MODULES.findIndex(m => m.id === appState.currentModule);
+    if (modIdx > 0) {
+      const prevMod = MODULES[modIdx - 1];
+      appState.currentModule = prevMod.id;
+      appState.currentSection = Math.max(0, prevMod.sections.length - 1);
+      renderTOC();
+      renderContent();
+      updateNavButtons();
+      window.scrollTo(0, 0);
+    }
+  }
+}
+
+function updateNavButtons() {
+  const mod = MODULES.find(m => m.id === appState.currentModule);
+  const modIdx = MODULES.findIndex(m => m.id === appState.currentModule);
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+
+  if (appState.currentSection === 0 && modIdx === 0) {
+    prevBtn.disabled = true;
+  } else {
+    prevBtn.disabled = false;
+  }
+
+  if (mod.isQuiz) {
+    nextBtn.disabled = true;
+    nextBtn.style.display = 'none';
+  } else {
+    nextBtn.style.display = '';
+    const isLastSection = appState.currentSection === mod.sections.length - 1;
+    const isLastModule = modIdx === MODULES.length - 1;
+    nextBtn.disabled = isLastSection && isLastModule;
+  }
+}
+
+/* ============ RENDER KONTEN ============ */
+function renderContent() {
+  const content = document.getElementById('content');
+  const mod = MODULES.find(m => m.id === appState.currentModule);
+  if (!mod) return;
+
+  document.getElementById('topbarTitle').textContent = mod.title;
+
+  if (mod.isQuiz) {
+    renderQuiz(content);
+    return;
+  }
+
+  const sec = mod.sections[appState.currentSection];
+  if (!sec) return;
+
+  const sectionNum = appState.currentSection + 1;
+  const isDone = appState.progress[sec.id];
+
+  let html = `
+    <div class="module-header">
+      <div class="module-eyebrow">${mod.title}</div>
+      <div class="module-title">${sec.title}</div>
+      <div class="module-desc">Bagian ${sectionNum} dari ${mod.sections.length}</div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-head">
+        <div class="section-num">${sectionNum}</div>
+        <div class="section-title">${sec.title}</div>
+      </div>
+      <div class="section-body">${sec.body || ''}</div>
+  `;
+
+  if (sec.code) {
+    html += `
+      <div class="code-wrap">
+        <div class="code-head">
+          <span class="code-lang">${sec.codeLang || 'code'}</span>
+          <button class="code-copy" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre><code>${highlight(sec.code)}</code></pre>
+      </div>
+    `;
+  }
+
+  if (sec.afterCode) {
+    html += `<div class="section-body">${sec.afterCode}</div>`;
+  }
+
+  if (sec.checklist && sec.checklist.length) {
+    html += `<h4 style="font-size:15px;font-weight:800;margin:18px 0 10px;color:var(--text)">✅ Checklist Praktik</h4>
+    <ul class="checklist" data-section="${sec.id}">
+      ${sec.checklist.map((item, idx) => {
+        const ckKey = sec.id + ':' + idx;
+        const ckDone = appState.progress[ckKey];
+        return `<li class="${ckDone ? 'done' : ''}" onclick="toggleChecklist('${sec.id}', ${idx}, this)">
+          <span class="cbox">${ckDone ? '✓' : ''}</span>
+          <span>${item}</span>
+        </li>`;
+      }).join('')}
+    </ul>`;
+  }
+
+  html += `</div>`;
+
+  content.innerHTML = html;
+}
+
+function toggleChecklist(secId, idx, el) {
+  const ckKey = secId + ':' + idx;
+  const current = !!appState.progress[ckKey];
+  appState.progress[ckKey] = !current;
+
+  el.classList.toggle('done', !current);
+  el.querySelector('.cbox').textContent = !current ? '✓' : '';
+
+  const sec = MODULES.find(m => m.id === appState.currentModule)?.sections.find(s => s.id === secId);
+  if (sec && sec.checklist) {
+    const allDone = sec.checklist.every((_, i) => appState.progress[secId + ':' + i]);
+    if (allDone) {
+      appState.progress[secId] = true;
+    } else {
+      appState.progress[secId] = false;
+    }
+  }
+
+  saveToStorage();
+  renderTOC();
+  updateProgress();
+}
+
+/* ============ RENDER QUIZ ============ */
+function renderQuiz(content) {
+  const html = `
+    <div class="module-header">
+      <div class="module-eyebrow">Kuis Akhir</div>
+      <div class="module-title">🎯 Uji Pemahaman Anda</div>
+      <div class="module-desc">Jawab ${QUIZ_DATA.length} pertanyaan berikut. Pilih satu jawaban per soal.</div>
+    </div>
+
+    <div id="quizList">
+      ${QUIZ_DATA.map((q, idx) => {
+        const selected = appState.quizAnswers[idx];
+        const checked = appState.quizChecked[idx];
+        return `<div class="quiz-question" data-q="${idx}">
+          <div class="quiz-q-head">
+            <span class="quiz-q-num">${idx + 1}</span>
+            <div class="quiz-q-text">${q.q}</div>
+          </div>
+          <div class="quiz-options">
+            ${q.options.map((opt, oi) => {
+              const letter = String.fromCharCode(65 + oi);
+              let cls = 'quiz-option';
+              if (selected === oi) cls += ' selected';
+              if (checked) {
+                if (oi === q.answer) cls += ' correct';
+                else if (selected === oi && oi !== q.answer) cls += ' wrong';
+              }
+              return `<button class="${cls}" onclick="selectQuizOption(${idx}, ${oi})" ${checked ? 'disabled' : ''}>
+                <span class="opt-letter">${letter}</span>
+                <span>${opt}</span>
+              </button>`;
+            }).join('')}
+          </div>
+          ${selected !== undefined && !checked ? `
+            <button class="nav-btn primary" style="margin-top:12px;width:100%" onclick="checkQuiz(${idx})">Periksa Jawaban</button>
+          ` : ''}
+          ${checked ? `
+            <div class="quiz-feedback show ${selected === q.answer ? 'correct' : 'wrong'}">
+              ${selected === q.answer ? '✅ Benar! Jawaban Anda tepat.' : `❌ Kurang tepat. Jawaban benar: <strong>${String.fromCharCode(65 + q.answer)}</strong>`}
+            </div>
+          ` : ''}
+        </div>`;
+      }).join('')}
+    </div>
+
+    <div id="quizResult"></div>
+  `;
+
+  content.innerHTML = html;
+  updateQuizResult();
+}
+
+function selectQuizOption(qIdx, optIdx) {
+  appState.quizAnswers[qIdx] = optIdx;
+  appState.quizChecked[qIdx] = false;
+  saveToStorage();
+  renderQuiz(document.getElementById('content'));
+}
+
+function checkQuiz(qIdx) {
+  appState.quizChecked[qIdx] = true;
+  saveToStorage();
+  renderQuiz(document.getElementById('content'));
+  updateQuizResult();
+  updateProgress();
+}
+
+function updateQuizResult() {
+  const allChecked = QUIZ_DATA.every((_, i) => appState.quizChecked[i]);
+  const resultEl = document.getElementById('quizResult');
+  if (!resultEl) return;
+
+  if (!allChecked) {
+    resultEl.innerHTML = '';
+    return;
+  }
+
+  const correctCount = QUIZ_DATA.filter((q, i) => appState.quizAnswers[i] === q.answer).length;
+  const total = QUIZ_DATA.length;
+  const percent = Math.round((correctCount / total) * 100);
+
+  let msg = '';
+  if (percent === 100) msg = '🏆 Sempurna! Anda menguasai seluruh materi.';
+  else if (percent >= 80) msg = '🎉 Hebat! Pemahaman Anda sangat baik.';
+  else if (percent >= 60) msg = '👍 Bagus! Pelajari kembali bagian yang salah.';
+  else msg = '📚 Jangan menyerah! Baca ulang modul dan coba lagi.';
+
+  resultEl.innerHTML = `
+    <div class="quiz-result">
+      <div class="score">${correctCount}<span class="score-max">/${total}</span></div>
+      <div style="font-size:16px;font-weight:800;margin-top:8px">${percent}%</div>
+      <div class="msg">${msg}</div>
+      <button class="nav-btn" style="margin-top:16px;background:var(--gold-400);color:var(--maroon-900)" onclick="resetQuiz()">
+        🔄 Ulangi Kuis
+      </button>
+    </div>
+  `;
+}
+
+function resetQuiz() {
+  appState.quizAnswers = {};
+  appState.quizChecked = {};
+  saveToStorage();
+  renderQuiz(document.getElementById('content'));
+  updateProgress();
+}
+
+/* ============ INISIALISASI ============ */
+function init() {
+  loadFromStorage();
+  document.documentElement.setAttribute('data-theme', appState.theme);
+  document.getElementById('themeToggle').textContent = appState.theme === 'dark' ? '☀️' : '🌙';
+
+  const mod = MODULES.find(m => m.id === appState.currentModule);
+  if (mod && appState.currentSection >= mod.sections.length) {
+    appState.currentSection = 0;
+  }
+
+  renderTOC();
+  renderContent();
+  updateNavButtons();
+  updateProgress();
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' && !document.getElementById('nextBtn').disabled) {
+      nextSection();
+    } else if (e.key === 'ArrowLeft' && !document.getElementById('prevBtn').disabled) {
+      prevSection();
+    }
+  });
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+
+</body>
+</html>
