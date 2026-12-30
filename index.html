@@ -17,7 +17,9 @@ content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="./css/style.css">
 
 
+<link rel="stylesheet" href="./css/style.css">
 
+<link rel="manifest" href="./manifest.json">
 
 
 <link rel="manifest" href="./manifest.json">
@@ -66,7 +68,65 @@ if ("serviceWorker" in navigator) {
 </script>
 
 
+<header class="app-header">
+  <div>
+    <h1>POS Siang Malam</h1>
+    <p>Sistem Kasir Restoran Padang</p>
+  </div>
+  <div class="header-status">Aplikasi PWA</div>
+</header>
 
+<main class="container">
+  <div class="notice">
+    Data pesanan latihan disimpan pada perangkat yang sedang digunakan.
+  </div>
+
+  <div class="pos-layout">
+    <section class="panel">
+      <h2 class="section-title">Daftar Menu</h2>
+      <div id="menuList" class="menu-grid"></div>
+    </section>
+
+    <section class="panel">
+      <h2 class="section-title">Keranjang Pesanan</h2>
+
+      <label for="customerName">Nama pelanggan</label>
+      <input
+        id="customerName"
+        class="form-control"
+        type="text"
+        placeholder="Masukkan nama pelanggan">
+
+      <ul id="cartList" class="cart-list"></ul>
+
+      <div class="total-row">
+        <span>Total</span>
+        <span id="totalPrice">Rp0</span>
+      </div>
+
+      <div class="action-row">
+        <button id="checkoutButton" class="btn btn-primary">
+          Simpan Pesanan
+        </button>
+
+        <button id="clearCartButton" class="btn btn-secondary">
+          Kosongkan
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <section class="panel history-panel">
+    <h2 class="section-title">Riwayat Pesanan</h2>
+    <div id="orderHistory"></div>
+  </section>
+</main>
+
+<footer class="app-footer">
+  POS Siang Malam — Modul Praktik PWA
+</footer>
+
+<script src="./js/app.js"></script>
 
 
 <script>
